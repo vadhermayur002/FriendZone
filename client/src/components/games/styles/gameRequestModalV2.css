@@ -1,0 +1,372 @@
+/* GAME REQUEST MODAL V2 STYLES */
+
+.game-request-modal-v2 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.game-request-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+
+.game-request-container {
+  position: relative;
+  z-index: 1001;
+  background: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+.game-request-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.game-request-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #999;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: #f0f0f0;
+  color: #1a1a1a;
+}
+
+/* Body */
+.game-request-body {
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 400px;
+  flex: 1;
+}
+
+.game-request-text {
+  margin: 0 0 16px 0;
+  font-size: 15px;
+  color: #666;
+  text-align: center;
+}
+
+.game-request-text strong {
+  color: #1a1a1a;
+}
+
+/* Mode Tabs */
+.request-mode-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  background: #f5f5f5;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mode-btn.active {
+  background: white;
+  color: #007AFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.mode-btn:hover:not(.active) {
+  color: #1a1a1a;
+}
+
+/* Mode Sections */
+.mode-section {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Game Options */
+.game-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.game-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f9f9f9;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.game-option:hover {
+  background: #f0f0f0;
+  border-color: #007AFF;
+}
+
+.game-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #007AFF;
+  flex-shrink: 0;
+}
+
+.game-option input[type="radio"]:checked + .game-option-content {
+  color: #007AFF;
+}
+
+.game-option-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  transition: color 0.3s ease;
+}
+
+.game-option-icon {
+  font-size: 24px;
+}
+
+.game-option-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+/* Tournament Section */
+.tournament-section {
+  background: linear-gradient(135deg, #fff9e6 0%, #fff0f0 100%);
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.tournament-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  color: #d4a517;
+  font-weight: 600;
+}
+
+.tournament-desc {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* Tournament Preview */
+.tournament-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tournament-game {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  border-left: 3px solid #007AFF;
+}
+
+.game-preview-icon {
+  font-size: 20px;
+}
+
+.game-preview-name {
+  font-size: 13px;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+/* Scoring Badge */
+.scoring-badge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.badge-label {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.badge-value {
+  color: #666;
+}
+
+/* Footer */
+.game-request-footer {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid #f0f0f0;
+  background: #f9f9f9;
+  border-radius: 0 0 16px 16px;
+}
+
+.btn-reject,
+.btn-accept {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-reject {
+  background: #e0e0e0;
+  color: #666;
+}
+
+.btn-reject:hover {
+  background: #d0d0d0;
+}
+
+.btn-accept {
+  background: linear-gradient(135deg, #007AFF 0%, #0051d5 100%);
+  color: white;
+}
+
+.btn-accept:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+}
+
+/* Scrollbar */
+.game-request-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.game-request-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.game-request-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 122, 255, 0.3);
+  border-radius: 3px;
+}
+
+.game-request-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 122, 255, 0.5);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .game-request-container {
+    max-width: 100%;
+    margin: 16px;
+  }
+
+  .game-request-body {
+    max-height: 70vh;
+  }
+
+  .request-mode-tabs {
+    gap: 8px;
+  }
+
+  .mode-btn {
+    font-size: 12px;
+  }
+
+  .tournament-preview {
+    gap: 6px;
+  }
+
+  .tournament-game {
+    padding: 8px;
+  }
+
+  .game-preview-icon {
+    font-size: 18px;
+  }
+
+  .game-preview-name {
+    font-size: 12px;
+  }
+}

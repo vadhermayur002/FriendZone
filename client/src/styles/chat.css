@@ -1,0 +1,31 @@
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.chat-list {
+  width: 30%;
+  background: #ededed;
+  border-right: 1px solid #ccc;
+  padding: 10px;
+}
+
+.chat-item {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+  cursor: pointer;
+}
+
+.chat-item:hover {
+  background: #d9fdd3;
+}
+
+.preview {
+  color: #555;
+  font-size: 14px;
+}
+
+.chat-window {
+  width: 70%;
+  padding: 20px;
+}

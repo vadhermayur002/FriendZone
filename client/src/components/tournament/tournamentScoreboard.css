@@ -1,0 +1,368 @@
+/* TOURNAMENT SCOREBOARD STYLES */
+
+.tournament-scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, #fff9e6 0%, #fff0f0 100%);
+  border-radius: 12px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+/* Header */
+.scoreboard-header {
+  text-align: center;
+}
+
+.scoreboard-title {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+.scoreboard-progress {
+  font-size: 14px;
+  color: #d4a517;
+  font-weight: 600;
+}
+
+/* Scores Display */
+.scoreboard-scores {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.score-card {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.score-card.winner {
+  background: linear-gradient(135deg, #d4a517 0%, #f4d76e 100%);
+  transform: scale(1.05);
+}
+
+.score-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.score-card.winner .score-name {
+  color: white;
+}
+
+.score-points {
+  font-size: 32px;
+  font-weight: 700;
+  color: #007AFF;
+  line-height: 1;
+}
+
+.score-card.winner .score-points {
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.score-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #FFD700;
+  color: #1a1a1a;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.score-vs {
+  font-size: 16px;
+  font-weight: 700;
+  color: #999;
+  margin: 0 8px;
+}
+
+/* Results List */
+.scoreboard-results {
+  flex: 1;
+  min-height: 200px;
+}
+
+.scoreboard-results h3 {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-item {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  border-left: 3px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+
+.result-item.current {
+  border-left-color: #007AFF;
+  background: #f0f8ff;
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.15);
+}
+
+.result-item.upcoming {
+  opacity: 0.6;
+  background: #f9f9f9;
+}
+
+/* Result Round Info */
+.result-round {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.result-label {
+  font-weight: 600;
+  color: #007AFF;
+}
+
+.result-icon {
+  font-size: 20px;
+}
+
+.result-game {
+  color: #666;
+}
+
+/* Result Outcome */
+.result-outcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.result-player {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.result-name {
+  font-weight: 600;
+  color: #1a1a1a;
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.result-points {
+  font-weight: 700;
+  color: #666;
+  min-width: 24px;
+  text-align: center;
+}
+
+.result-points.win {
+  color: #007AFF;
+  font-size: 13px;
+}
+
+.result-points.draw {
+  color: #999;
+}
+
+.result-divider {
+  color: #ccc;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+
+.result-status {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* Finished State */
+.scoreboard-finished {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.finished-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  text-align: center;
+  border: 2px solid #d4a517;
+}
+
+.finished-emoji {
+  font-size: 48px;
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.finished-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.final-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.summary-label {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.summary-value {
+  font-weight: 700;
+  color: #007AFF;
+  font-size: 16px;
+}
+
+/* Actions */
+.scoreboard-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, #007AFF 0%, #0051d5 100%);
+  color: white;
+}
+
+.action-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+}
+
+.action-btn.secondary {
+  background: #e0e0e0;
+  color: #666;
+}
+
+.action-btn.secondary:hover {
+  background: #d0d0d0;
+}
+
+/* Scrollbar */
+.tournament-scoreboard::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tournament-scoreboard::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tournament-scoreboard::-webkit-scrollbar-thumb {
+  background: rgba(0, 122, 255, 0.3);
+  border-radius: 3px;
+}
+
+.tournament-scoreboard::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 122, 255, 0.5);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .tournament-scoreboard {
+    max-height: 100%;
+  }
+
+  .scoreboard-scores {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .score-vs {
+    transform: rotate(90deg);
+  }
+
+  .result-round {
+    flex-wrap: wrap;
+  }
+
+  .result-outcome {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .result-player {
+    width: 100%;
+  }
+}
