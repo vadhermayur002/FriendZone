@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { API_BASE_URL } from "../../config/api";
 
 export default React.memo(function ChatList({
   chats,
@@ -88,7 +89,7 @@ export default React.memo(function ChatList({
                   <div style={styles.avatar}>
                     {u.profilePic ? (
                       <img
-                        src={`http://localhost:3000${u.profilePic}`}
+                        src={`${API_BASE_URL}${u.profilePic}`}
                         alt={isGroup ? u.name : (u.fullName || u.username)}
                         style={{
                           width: "100%",

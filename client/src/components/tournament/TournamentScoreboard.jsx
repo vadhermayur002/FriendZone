@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "./tournamentScoreboard.css";
 
 /**
  * TOURNAMENT SCOREBOARD COMPONENT
  * Displays tournament progress, round results, and final winner
+ * Auto-progresses to next round after 5-second countdown
  */
 export default function TournamentScoreboard({
   tournament,
@@ -11,6 +12,44 @@ export default function TournamentScoreboard({
   onNextRound,
   onExitTournament
 }) {
+  const [countdown, setCountdown] = useState(5);
+  const [isAutoProgressing, setIsAutoProgressing] = useState(false);
+
+  // Auto-start countdown when tournament is not finished and not final round
+  useEffect(() => {
+    if (!tournament) return;
+    
+    // If tournament completely finished, don't countdown
+    if (tournament.status === "finished") {
+      setIsAutoProgressing(false);
+      return;
+    }
+
+    // If round finished but more rounds remain, start countdown
+    if (tournament.roundFinished && tournament.currentRound < tournament.totalRounds) {
+      setCountdown(5);
+      setIsAutoProgressing(true);
+    }
+  }, [tournament?.roundFinished, tournament?.currentRound, tournament?.totalRounds, tournament?.status]);
+
+  // Countdown timer
+  useEffect(() => {
+    if (!isAutoProgressing || countdown <= 0) return;
+
+    const timer = setTimeout(() => {
+      setCountdown(countdown - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [countdown, isAutoProgressing]);
+
+  // Auto-trigger next round when countdown reaches 0
+  useEffect(() => {
+    if (countdown === 0 && isAutoProgressing) {
+      onNextRound && onNextRound();
+      setCountdown(5); // Reset for next round
+    }
+  }, [countdown, isAutoProgressing, onNextRound]);
   if (!tournament) {
     return <div className="scoreboard-empty">No tournament data</div>;
   }
@@ -175,9 +214,32 @@ export default function TournamentScoreboard({
             </button>
           </div>
         ) : (
-          <button className="action-btn primary" onClick={onNextRound}>
-            Continue to Next Round
-          </button>
+          <>
+            {/* Awesome Round Messages */}
+            {countdown > 0 && isAutoProgressing && (
+              <div className="round-transition">
+                <div className="awesome-message">
+                  {countdown > 3 && "🔥 Get Ready! 🔥"}
+                  {countdown === 3 && "⚡ Next Round Coming! ⚡"}
+                  {countdown === 2 && "💪 Let's Go! 💪"}
+                  {countdown === 1 && "🚀 Here We Go! 🚀"}
+                </div>
+                <div className="countdown-circle">
+                  <span className="countdown-number">{countdown}</span>
+                </div>
+              </div>
+            )}
+
+            {countdown > 0 && isAutoProgressing ? (
+              <div className="action-text">
+                Loading next round in {countdown} seconds...
+              </div>
+            ) : (
+              <button className="action-btn primary" onClick={onNextRound}>
+                Continue to Next Round
+              </button>
+            )}
+          </>
         )}
       </div>
     </div>

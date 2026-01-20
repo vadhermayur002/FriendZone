@@ -2,6 +2,8 @@ import { useContext, useRef, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config/api";
+import ProfileEditModal from "../components/profile/ProfileEditModal";
+import ChangePasswordModal from "../components/profile/ChangePasswordModal";
 
 export default function Profile() {
   const { user, logout, updateProfilePic } = useContext(AuthContext);
@@ -10,9 +12,31 @@ export default function Profile() {
 
   const [photo, setPhoto] = useState(user?.profilePic || "");
   const [uploading, setUploading] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [userData, setUserData] = useState({
+    fullName: user?.fullName || "",
+    bio: user?.bio || "",
+    phone: user?.phone || "",
+    whatsapp: user?.whatsapp || ""
+  });
 
   if (!user) {
     return <div style={{ padding: 40 }}>Loading...</div>;
+  }
+
+  /* ================= UPDATE PROFILE DATA ================= */
+  function handleProfileUpdate(updatedUser) {
+    setUserData({
+      fullName: updatedUser.fullName || "",
+      bio: updatedUser.bio || "",
+      phone: updatedUser.phone || "",
+      whatsapp: updatedUser.whatsapp || ""
+    });
+
+    // Update AuthContext if needed
+    const updatedUserData = { ...user, ...updatedUser };
+    sessionStorage.setItem("user", JSON.stringify(updatedUserData));
   }
 
   /* ================= UPLOAD PHOTO ================= */
@@ -95,16 +119,55 @@ export default function Profile() {
           {uploading ? "Uploading..." : "Change Photo"}
         </div>
 
-        <h2 style={styles.name}>{user.fullName}</h2>
+        <h2 style={styles.name}>{userData.fullName}</h2>
+
+        {userData.bio && (
+          <p style={styles.bio}>{userData.bio}</p>
+        )}
+
+        <div style={styles.row}>
+          <span style={styles.label}>Username</span>
+          <span style={styles.value}>{user.username}</span>
+        </div>
 
         <div style={styles.row}>
           <span style={styles.label}>User ID</span>
           <span style={styles.value}>{user.userId}</span>
         </div>
 
+        {userData.phone && (
+          <div style={styles.row}>
+            <span style={styles.label}>Phone</span>
+            <span style={styles.value}>{userData.phone}</span>
+          </div>
+        )}
+
+        {userData.whatsapp && (
+          <div style={styles.row}>
+            <span style={styles.label}>WhatsApp</span>
+            <span style={styles.value}>{userData.whatsapp}</span>
+          </div>
+        )}
+
         <div style={styles.row}>
           <span style={styles.label}>Status</span>
           <span style={styles.online}>Online</span>
+        </div>
+
+        {/* EDIT BUTTONS */}
+        <div style={styles.editActions}>
+          <button
+            style={styles.editBtn}
+            onClick={() => setShowEditModal(true)}
+          >
+            ✏️ Edit Profile
+          </button>
+          <button
+            style={styles.passwordBtn}
+            onClick={() => setShowPasswordModal(true)}
+          >
+            🔒 Change Password
+          </button>
         </div>
 
         <div style={styles.actions}>
@@ -119,6 +182,22 @@ export default function Profile() {
             Logout
           </button>
         </div>
+
+        {/* MODALS */}
+        {showEditModal && (
+          <ProfileEditModal
+            user={user}
+            onClose={() => setShowEditModal(false)}
+            onUpdate={handleProfileUpdate}
+          />
+        )}
+
+        {showPasswordModal && (
+          <ChangePasswordModal
+            user={user}
+            onClose={() => setShowPasswordModal(false)}
+          />
+        )}
       </div>
     </div>
   );
@@ -172,6 +251,13 @@ const styles = {
     margin: "0 0 16px",
     fontSize: 22
   },
+  bio: {
+    margin: "0 0 16px",
+    fontSize: 14,
+    color: "#667781",
+    textAlign: "center",
+    fontStyle: "italic"
+  },
   row: {
     display: "flex",
     justifyContent: "space-between",
@@ -181,6 +267,32 @@ const styles = {
   label: { color: "#667781" },
   value: { fontWeight: 600 },
   online: { color: "#00a884", fontWeight: 600 },
+  editActions: {
+    marginTop: 20,
+    display: "flex",
+    flexDirection: "column",
+    gap: 10
+  },
+  editBtn: {
+    padding: 10,
+    background: "#00a884",
+    color: "#fff",
+    border: "none",
+    borderRadius: 4,
+    cursor: "pointer",
+    fontSize: 14,
+    fontWeight: 500
+  },
+  passwordBtn: {
+    padding: 10,
+    background: "#0088cc",
+    color: "#fff",
+    border: "none",
+    borderRadius: 4,
+    cursor: "pointer",
+    fontSize: 14,
+    fontWeight: 500
+  },
   actions: {
     marginTop: 20,
     display: "flex",

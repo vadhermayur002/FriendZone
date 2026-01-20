@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import ConfirmModal from "../modals/ConfirmModal";
+import { API_BASE_URL } from "../../config/api";
 
 /*
   MessageBubble – WhatsApp Style (EXTENDED & SAFE)
@@ -11,6 +12,7 @@ import ConfirmModal from "../modals/ConfirmModal";
   ✔ Single / Double / Blue tick
   ✔ Time ALWAYS visible
   ✔ Safe fallback for refresh / socket delay
+  ✔ Game history and system messages
 */
 
 export default function MessageBubble({ message, isMine, isGroup, sender, onCopy, onDelete, onForward }) {
@@ -82,17 +84,29 @@ export default function MessageBubble({ message, isMine, isGroup, sender, onCopy
     );
   }
 
-  /* ================= FILE / MEDIA RENDER ================= */
+  /* ================= STATE & MESSAGE TYPE ================= */
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const isSystemMessage = message.type === 'gameHistory' || message.type === 'gameExit' || message.isSystemMessage;
+
+  /* ================= FILE / MEDIA RENDER ================= */
 
   function renderContent() {
+    /* GAME HISTORY / SYSTEM MESSAGE */
+    if (isSystemMessage) {
+      return (
+        <div style={styles.systemMessage}>
+          {message.text}
+        </div>
+      );
+    }
+
     /* IMAGE */
     if (message.file && message.file.type?.startsWith("image")) {
       const src = message.file.url
-        ? (message.file.url.startsWith("http") ? message.file.url : `http://localhost:3000${message.file.url}`)
-        : `http://localhost:3000/uploads/${message.file.name}`;
+        ? (message.file.url.startsWith("http") ? message.file.url : `${API_BASE_URL}${message.file.url}`)
+        : `${API_BASE_URL}/uploads/${message.file.name}`;
 
       return (
         <img
@@ -106,8 +120,8 @@ export default function MessageBubble({ message, isMine, isGroup, sender, onCopy
     /* VIDEO */
     if (message.file && message.file.type?.startsWith("video")) {
       const src = message.file.url
-        ? (message.file.url.startsWith("http") ? message.file.url : `http://localhost:3000${message.file.url}`)
-        : `http://localhost:3000/uploads/${message.file.name}`;
+        ? (message.file.url.startsWith("http") ? message.file.url : `${API_BASE_URL}${message.file.url}`)
+        : `${API_BASE_URL}/uploads/${message.file.name}`;
 
       return (
         <video
@@ -121,8 +135,8 @@ export default function MessageBubble({ message, isMine, isGroup, sender, onCopy
     /* AUDIO */
     if (message.file && message.file.type?.startsWith("audio")) {
       const src = message.file.url
-        ? (message.file.url.startsWith("http") ? message.file.url : `http://localhost:3000${message.file.url}`)
-        : `http://localhost:3000/uploads/${message.file.name}`;
+        ? (message.file.url.startsWith("http") ? message.file.url : `${API_BASE_URL}${message.file.url}`)
+        : `${API_BASE_URL}/uploads/${message.file.name}`;
 
       return (
         <div style={styles.audioCard}>
@@ -138,8 +152,8 @@ export default function MessageBubble({ message, isMine, isGroup, sender, onCopy
     /* OTHER FILE (card-like) */
     if (message.file) {
       const url = message.file.url
-        ? (message.file.url.startsWith("http") ? message.file.url : `http://localhost:3000${message.file.url}`)
-        : `http://localhost:3000/uploads/${message.file.name}`;
+        ? (message.file.url.startsWith("http") ? message.file.url : `${API_BASE_URL}${message.file.url}`)
+        : `${API_BASE_URL}/uploads/${message.file.name}`;
 
       return (
         <div style={styles.fileCard}>
@@ -166,50 +180,52 @@ export default function MessageBubble({ message, isMine, isGroup, sender, onCopy
     return <div style={styles.text}>{message.text}</div>;
   }
 
-  /* ================= NORMAL MESSAGE ================= */
+  /* ================= RENDER ================= */
 
   return (
     <div
       style={{
         ...styles.bubble,
-        ...(isMine ? styles.mine : styles.theirs),
+        ...(isSystemMessage ? { margin: '12px auto', maxWidth: '80%' } : (isMine ? styles.mine : styles.theirs)),
         position: 'relative'
       }}
     >
-      {/* menu trigger */}
-      <div style={styles.menuTrigger}>
-        <button style={styles.menuIcon} onClick={(e) => { e.stopPropagation(); setMenuOpen((s) => !s); }}>⋯</button>
-        {menuOpen && (
-          <div className="msg-menu"><Menu onClose={() => setMenuOpen(false)} onRequestDeleteForEveryone={() => setConfirmOpen(true)} /></div>
-        )}
+      {!isSystemMessage && (
+        <div style={styles.menuTrigger}>
+          <button style={styles.menuIcon} onClick={(e) => { e.stopPropagation(); setMenuOpen((s) => !s); }}>⋯</button>
+          {menuOpen && (
+            <div className="msg-menu"><Menu onClose={() => setMenuOpen(false)} onRequestDeleteForEveryone={() => setConfirmOpen(true)} /></div>
+          )}
 
-      {/* confirmation modal for delete for everyone */}
-      {confirmOpen && (
-        <ConfirmModal
-          open={confirmOpen}
-          title="Delete message for everyone?"
-          message="This will remove the message for everyone in this chat. Are you sure?"
-          onCancel={() => setConfirmOpen(false)}
-          onConfirm={() => {
-            setConfirmOpen(false);
-            setMenuOpen(false);
-            onDelete && onDelete(true);
-          }}
-        />
+        {confirmOpen && (
+          <ConfirmModal
+            open={confirmOpen}
+            title="Delete message for everyone?"
+            message="This will remove the message for everyone in this chat. Are you sure?"
+            onCancel={() => setConfirmOpen(false)}
+            onConfirm={() => {
+              setConfirmOpen(false);
+              setMenuOpen(false);
+              onDelete && onDelete(true);
+            }}
+          />
+        )}
+        </div>
       )}
-      </div>
 
       {/* Show sender in group chats */}
-      {isGroup && !isMine && sender && sender.fullName && (
+      {isGroup && !isMine && !isSystemMessage && sender && sender.fullName && (
         <div style={{ fontSize: 12, color: '#4a4a4a', marginBottom: 6 }}>{sender.fullName}</div>
       )}
 
       {renderContent()}
 
-      <div style={styles.meta}>
-        <span>{getMessageTime()}</span>
-        {renderTicks()}
-      </div>
+      {!isSystemMessage && (
+        <div style={styles.meta}>
+          <span>{getMessageTime()}</span>
+          {renderTicks()}
+        </div>
+      )}
     </div>
   );
 }
@@ -246,6 +262,18 @@ const styles = {
 
   text: {
     whiteSpace: "pre-wrap"
+  },
+
+  systemMessage: {
+    maxWidth: "100%",
+    padding: "10px 14px",
+    borderRadius: "12px",
+    background: "#f0f0f0",
+    color: "#333",
+    textAlign: "center",
+    fontSize: "13px",
+    fontWeight: "500",
+    margin: "8px auto"
   },
 
   image: {
@@ -377,6 +405,10 @@ const styles = {
     gap: 4
   },
 
+  tick: {
+    fontSize: 10
+  },
+
   /* message menu */
   menuTrigger: {
     position: 'absolute',
@@ -404,20 +436,16 @@ const styles = {
     minWidth: 140,
     display: 'flex',
     flexDirection: 'column',
-    gap: 6
   },
 
   menuBtn: {
     background: 'transparent',
     border: 'none',
+    padding: '6px 12px',
+    fontSize: 13,
+    cursor: 'pointer',
     textAlign: 'left',
-    padding: '6px 8px',
-    cursor: 'pointer'
-  },
-
-  tick: {
-    fontSize: 11,
-    marginLeft: 4,
-    fontWeight: "bold"
+    transition: 'background 0.2s',
+    borderRadius: 4,
   }
 };

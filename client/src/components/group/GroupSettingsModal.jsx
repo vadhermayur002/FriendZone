@@ -147,7 +147,7 @@ export default function GroupSettingsModal({ group, onClose, onUpdated, onLeave,
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3000/groups/update", {
+      const res = await fetch(`${API_BASE_URL}/groups/update`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -189,7 +189,7 @@ export default function GroupSettingsModal({ group, onClose, onUpdated, onLeave,
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3000/groups/add-members", {
+      const res = await fetch(`${API_BASE_URL}/groups/add-members`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -226,7 +226,7 @@ export default function GroupSettingsModal({ group, onClose, onUpdated, onLeave,
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/groups/remove-member", {
+      const res = await fetch(`${API_BASE_URL}/groups/remove-member`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -261,7 +261,7 @@ export default function GroupSettingsModal({ group, onClose, onUpdated, onLeave,
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/groups/leave", {
+      const res = await fetch(`${API_BASE_URL}/groups/leave`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -290,7 +290,7 @@ export default function GroupSettingsModal({ group, onClose, onUpdated, onLeave,
 
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/upload/file`, {
+      const res = await fetch(`${API_BASE_URL}/groups/delete`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

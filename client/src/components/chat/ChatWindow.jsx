@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import MessageBubble from "./MessageBubble";
 import { formatDateLabel } from "../../utils/date";
+import { API_BASE_URL } from "../../config/api";
 import EmojiPicker from "emoji-picker-react";
+import UserProfileModal from "../profile/UserProfileModal";
 
 export default function ChatWindow({
   activeUser,
@@ -39,6 +41,7 @@ export default function ChatWindow({
   const [newGroupName, setNewGroupName] = useState("");
   const groupDpInputRef = useRef(null);
   const [managingMembers, setManagingMembers] = useState(false);
+  const [showUserProfile, setShowUserProfile] = useState(false);
 
   // track previous messages count to detect appends vs initial load
   const prevCountRef = useRef(0);
@@ -130,19 +133,21 @@ export default function ChatWindow({
             style={{ 
               ...styles.avatar, 
               overflow: "hidden",
-              cursor: activeChatUser?.isGroup ? 'pointer' : 'default',
+              cursor: 'pointer',
               position: 'relative'
             }}
             onClick={() => {
               if (activeChatUser?.isGroup && onOpenGroupSettings) {
                 onOpenGroupSettings();
+              } else if (!activeChatUser?.isGroup) {
+                setShowUserProfile(true);
               }
             }}
-            title={activeChatUser?.isGroup ? "Click to view group info" : ""}
+            title={activeChatUser?.isGroup ? "Click to view group info" : "Click to view profile"}
           >
             {activeChatUser.profilePic ? (
               <img
-                src={`http://localhost:3000${activeChatUser.profilePic}`}
+                src={`${API_BASE_URL}${activeChatUser.profilePic}`}
                 alt={activeChatUser.fullName}
                 style={styles.avatarImg}
               />
@@ -170,10 +175,10 @@ export default function ChatWindow({
                 try {
                   const fd = new FormData();
                   fd.append('file', file);
-                  const up = await fetch('http://localhost:3000/upload/file', { method: 'POST', body: fd });
+                  const up = await fetch(`${API_BASE_URL}/upload/file`, { method: 'POST', body: fd });
                   if (!up.ok) throw new Error('Upload failed');
                   const fileData = await up.json();
-                  const res = await fetch('http://localhost:3000/groups/update', {
+                  const res = await fetch(`${API_BASE_URL}/groups/update`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
                     body: JSON.stringify({ groupId: activeUser, profilePic: fileData.url })
@@ -192,7 +197,17 @@ export default function ChatWindow({
           </div>
 
           <div>
-            <div style={styles.name}>
+            <div 
+              style={{
+                ...styles.name,
+                cursor: !activeChatUser.isGroup ? 'pointer' : 'default'
+              }}
+              onClick={() => {
+                if (!activeChatUser.isGroup) {
+                  setShowUserProfile(true);
+                }
+              }}
+            >
               {activeChatUser.isGroup ? (
                 editingName ? (
                   <form
@@ -201,7 +216,7 @@ export default function ChatWindow({
                       const trimmed = newGroupName.trim();
                       if (!trimmed || !authToken) { setEditingName(false); return; }
                       try {
-                        const res = await fetch('http://localhost:3000/groups/update', {
+                        const res = await fetch(`${API_BASE_URL}/groups/update`, {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
                           body: JSON.stringify({ groupId: activeUser, name: trimmed })
@@ -321,7 +336,7 @@ export default function ChatWindow({
                 onClick={async () => {
                   if (!confirm('Leave this group?')) return;
                   try {
-                    const res = await fetch('http://localhost:3000/groups/leave', {
+                    const res = await fetch(`${API_BASE_URL}/groups/leave`, {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
                       body: JSON.stringify({ groupId: activeUser })
@@ -517,7 +532,7 @@ export default function ChatWindow({
                         const existing = (activeChatUser.members || []).map((m) => String(m.user?._id || m.user));
                         if (existing.includes(String(c._id))) { alert('Already a member'); return; }
                         // Attempt server-side update (if supported)
-                        const res = await fetch('http://localhost:3000/groups/update', {
+                        const res = await fetch(`${API_BASE_URL}/groups/update`, {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
                           body: JSON.stringify({ groupId: activeUser, members: [...existing, c._id] })
@@ -548,6 +563,15 @@ export default function ChatWindow({
             </div>
           </div>
         </div>
+      )}
+
+      {/* User Profile Modal */}
+      {showUserProfile && !activeChatUser?.isGroup && (
+        <UserProfileModal
+          userId={activeUser}
+          onClose={() => setShowUserProfile(false)}
+          currentUser={myId}
+        />
       )}
     </div>
   );

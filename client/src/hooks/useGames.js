@@ -42,6 +42,7 @@ export function useGames(user, socketRef, activeUser, activeChatUser, chats) {
     };
 
     const handleUpdate = (payload) => {
+      console.log('🎮 [GAME:UPDATE] Received:', payload);
       setGame({
         ...payload,
         board: payload.board && payload.board.length ? payload.board : ["", "", "", "", "", "", "", "", ""]
@@ -51,25 +52,87 @@ export function useGames(user, socketRef, activeUser, activeChatUser, chats) {
       }
     };
 
-    const handleEnd = () => {
+    const handleEnd = (endData) => {
+      if (game && socketRef.current) {
+        // Send game history message to chat
+        const winner = endData?.winner || game.winner;
+        const loser = game.players.find(p => String(p) !== String(winner));
+        const winnerName = winner ? lookupName(winner) : "Draw";
+        const gameType = game.gameType;
+        
+        if (endData?.by !== String(user.mongoId)) {
+          // Only send message if not exiting ourselves (avoid duplicate messages)
+          socketRef.current.emit("msg", {
+            to: activeChatUser?._id || activeUser,
+            type: "gameHistory",
+            text: winner && String(winner) !== String(user.mongoId) 
+              ? `🏆 ${winnerName} won at ${gameType}`
+              : `🎮 Game completed: ${gameType}`,
+            gameInfo: {
+              gameType,
+              winner,
+              status: game.status
+            }
+          });
+        }
+      }
       setGame(null);
       setPlayAgainPending(false);
     };
 
     // Tournament handlers
     const handleTournamentStarted = (payload) => {
+      console.log('🏆 [TOURNAMENT:STARTED] Received:', payload.tournamentId, 'Payload:', payload);
       setTournament(payload);
-      setGame(payload.currentGame);
+      const currentGame = payload.currentGame;
+      if (currentGame) {
+        setGame({
+          ...currentGame,
+          board: currentGame.board && currentGame.board.length ? currentGame.board : ["", "", "", "", "", "", "", "", ""]
+        });
+      }
     };
 
     const handleTournamentGameUpdate = (payload) => {
       setTournament(payload.tournament);
-      setGame(payload.game);
+      if (payload.game) {
+        setGame({
+          ...payload.game,
+          board: payload.game.board && payload.game.board.length ? payload.game.board : ["", "", "", "", "", "", "", "", ""]
+        });
+      }
     };
 
     const handleTournamentRoundStarted = (payload) => {
       setTournament(payload);
-      setGame(payload.currentGame);
+      const currentGame = payload.currentGame;
+      if (currentGame) {
+        setGame({
+          ...currentGame,
+          board: currentGame.board && currentGame.board.length ? currentGame.board : ["", "", "", "", "", "", "", "", ""]
+        });
+      }
+      // Show notification for round start
+      console.log(`🎮 [ROUND ${payload.currentRound} STARTED] ${currentGame?.gameType || 'Game'} begins now!`);
+    };
+
+    const handleTournamentRoundFinished = (payload) => {
+      // Mark the round as finished - show scoreboard
+      // Update tournament state but keep game to show final state
+      setTournament({
+        ...payload.tournament,
+        roundFinished: true  // Flag to trigger scoreboard display
+      });
+      // Keep game visible so final state can be seen
+      if (payload.game) {
+        setGame({
+          ...payload.game,
+          board: payload.game.board && payload.game.board.length ? payload.game.board : ["", "", "", "", "", "", "", "", ""]
+        });
+      }
+      
+      // Show notification for round completion
+      console.log(`🏆 [ROUND ${payload.roundNumber} COMPLETED] Starting countdown...`);
     };
 
     const handleTournamentFinished = (payload) => {
@@ -92,6 +155,7 @@ export function useGames(user, socketRef, activeUser, activeChatUser, chats) {
     socket.on("tournament:started", handleTournamentStarted);
     socket.on("tournament:gameUpdate", handleTournamentGameUpdate);
     socket.on("tournament:roundStarted", handleTournamentRoundStarted);
+    socket.on("tournament:roundFinished", handleTournamentRoundFinished);
     socket.on("tournament:finished", handleTournamentFinished);
     socket.on("tournament:ended", handleTournamentEnd);
 
@@ -105,6 +169,7 @@ export function useGames(user, socketRef, activeUser, activeChatUser, chats) {
       socket.off("tournament:started", handleTournamentStarted);
       socket.off("tournament:gameUpdate", handleTournamentGameUpdate);
       socket.off("tournament:roundStarted", handleTournamentRoundStarted);
+      socket.off("tournament:roundFinished", handleTournamentRoundFinished);
       socket.off("tournament:finished", handleTournamentFinished);
       socket.off("tournament:ended", handleTournamentEnd);
     };
@@ -189,6 +254,8 @@ export function useGames(user, socketRef, activeUser, activeChatUser, chats) {
     } else if (game.gameType === "dicegame") {
       payload.action = moveData;
     }
+    
+    console.log('🎮 [MOVE] Sending:', payload, 'GameType:', game.gameType, 'Tournament:', !!tournament);
     
     if (tournament) {
       payload.tournamentId = tournament.tournamentId;

@@ -259,27 +259,31 @@ export default function Chat() {
         {game && (
           <div style={styles.gameOverlay}>
             {tournament ? (
-              <div style={{ display: "flex", gap: "16px", width: "90%", maxWidth: "1200px" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <GameRenderer
-                    game={game}
-                    myId={user.mongoId}
-                    playerNames={game.players ? game.players.reduce((acc, p) => ({ ...acc, [p]: lookupName(p) }), {}) : {}}
-                    onMove={handleGameMove}
-                    onPlayAgain={handlePlayAgain}
-                    onExitGame={handleExitGame}
-                    onShareGame={() => setShowShareGame(true)}
-                  />
-                </div>
-                <div style={{ width: "350px" }}>
-                  <TournamentScoreboard
-                    tournament={tournament}
-                    playerNames={tournament.players ? tournament.players.reduce((acc, p) => ({ ...acc, [p]: lookupName(p) }), {}) : {}}
-                    onNextRound={handleNextTournamentRound}
-                    onExitTournament={handleExitGame}
-                  />
-                </div>
-              </div>
+              tournament.status === "finished" || tournament.roundFinished ? (
+                // Tournament finished OR round finished - show scoreboard
+                <TournamentScoreboard
+                  tournament={tournament}
+                  playerNames={tournament.players ? tournament.players.reduce((acc, p) => ({ ...acc, [p]: lookupName(p) }), {}) : {}}
+                  onNextRound={handleNextTournamentRound}
+                  onExitTournament={handleExitGame}
+                />
+              ) : (
+                // Tournament in progress - show game only
+                <GameRenderer
+                  game={game}
+                  myId={user.mongoId}
+                  playerNames={game.players ? game.players.reduce((acc, p) => ({ ...acc, [p]: lookupName(p) }), {}) : {}}
+                  onMove={handleGameMove}
+                  onPlayAgain={handlePlayAgain}
+                  onExitGame={handleExitGame}
+                  onShareGame={() => setShowShareGame(true)}
+                  tournamentInfo={tournament ? {
+                    currentRound: tournament.currentRound,
+                    totalRounds: tournament.totalRounds,
+                    scores: tournament.scores
+                  } : null}
+                />
+              )
             ) : (
               <GameRenderer
                 game={game}
@@ -311,6 +315,7 @@ export default function Chat() {
             fromUserName={lookupName(incomingGameRequest.from)}
             context={incomingGameRequest.context}
             availableGames={availableGames}
+            requestData={incomingGameRequest}
             onAcceptGame={acceptGameRequest}
             onAcceptTournament={acceptTournamentRequest}
             onReject={rejectGameRequest}

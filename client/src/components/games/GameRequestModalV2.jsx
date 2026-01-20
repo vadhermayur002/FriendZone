@@ -11,10 +11,16 @@ export default function GameRequestModalV2({
   availableGames = [],
   onAcceptGame,
   onAcceptTournament,
-  onReject
+  onReject,
+  requestData
 }) {
-  const [selectedMode, setSelectedMode] = useState("game");
-  const [selectedGame, setSelectedGame] = useState(availableGames[0]?.name || "tictactoe");
+  // Check if this is a tournament request or game request
+  const isTournamentRequest = requestData?.mode === "tournament" || requestData?.isTournament;
+  const initialMode = isTournamentRequest ? "tournament" : "game";
+  const initialGame = requestData?.gameType || availableGames[0]?.name || "tictactoe";
+  
+  const [selectedMode, setSelectedMode] = useState(initialMode);
+  const [selectedGame, setSelectedGame] = useState(initialGame);
 
   const gameIcons = {
     tictactoe: "🎮",
